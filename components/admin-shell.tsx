@@ -1,0 +1,5 @@
+"use client";
+import Link from "next/link";
+import { BarChart3, CalendarDays, ChevronRight, Megaphone, Users } from "lucide-react";
+
+export function AdminShell({children}:{children:React.ReactNode}) { return <main className="min-h-screen bg-slate-950 text-slate-100"><aside className="fixed hidden h-screen w-64 border-r border-white/10 bg-slate-950 p-6 md:block"><Link href="/" className="text-xl font-bold"><span className="text-cyan">◈</span> CAMPUSFLOW</Link><p className="mb-8 mt-12 text-xs uppercase tracking-widest text-slate-500">Workspace</p>{[['Dashboard','/admin',BarChart3],['Events','/admin/events',CalendarDays],['Participants','/admin/participants',Users],['Announcements','/admin/announcements',Megaphone]].map(([label,href,Icon]:any)=><Link key={label} href={href} className="mb-2 flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-slate-400 hover:bg-white/5 hover:text-cyan"><Icon size={17}/>{label}<ChevronRight size={14} className="ml-auto"/></Link>)}</aside><div className="md:ml-64">{children}</div></main>; }
