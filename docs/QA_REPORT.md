@@ -21,7 +21,7 @@ Audit date: 2026-12-07
 | Registration management | Fully implemented | Admin filtering, approval/rejection, cancellation, attendance tracking, and count reconciliation are server-authorized. |
 | CSV reports | Fully implemented | Admin reports and participant pages export the Convex registration ledger as CSV. |
 | Activity logs | Fully implemented | Event, registration, category, announcement, and settings mutations append audit records; `/admin/activity` displays them. |
-| Platform settings | Fully implemented | Admin settings are stored in Convex with authorization and audit logging. Current policy is persisted and ready for policy-aware registration enforcement. |
+| Platform settings | Fully implemented | Admin settings are stored in Convex with authorization and audit logging; the registration policy directly controls instant versus pending registration. |
 
 ## Backend and security audit
 
