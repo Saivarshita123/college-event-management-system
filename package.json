@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types tests/business-rules.test.ts",
     "convex": "convex dev"
   },
   "dependencies": {
