@@ -73,6 +73,6 @@ Status: **code-ready for credentialed staging, not production-verified**. The ap
 
 - Branch: `feature/campusflow-event-management`.
 - Previous audit baseline: `a2383b1`.
-- Current feature commits: pending final commit for the report/test/readiness changes.
+- Current readiness commit: `24d2452` (`end-to-end-readiness-reports-and-tests`).
 - No GitHub remote is configured.
 - `.env.local` is ignored; `.env.example` contains placeholders only; no credentials are tracked.
