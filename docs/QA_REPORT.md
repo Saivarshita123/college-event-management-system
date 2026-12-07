@@ -1,64 +1,70 @@
-# CampusFlow QA report
+# CampusFlow QA and functional audit
 
-Date: 2026-12-06
+Audit date: 2026-12-06
 
-## Dependency recovery
+## Feature audit
 
-- Package manager: npm.
-- Node.js: `v24.22.1`.
-- npm: `10.9.2`.
-- Registry: `https://registry.npmjs.org/`.
-- Lockfile: `package-lock.json`, npm lockfile v3, regenerated and tracked.
-- Root cause of the earlier stall: the first install had a damaged/incomplete lockfile and npm spent a long time reifying the dependency tree. npm reported `invalid or damaged lockfile detected`. A clean `npm ci` completed after the lockfile was regenerated.
-- Recovery: added the missing declared `autoprefixer` dependency required by `postcss.config.mjs`, regenerated the lockfile with `npm install`, and verified reproducibility with `npm ci`.
-- Clean install result: PASS — `added 772 packages in 49m`.
-- No `--force` or `--legacy-peer-deps` was used. No credentials or `node_modules` are tracked.
-- Install warnings: upstream deprecation notices for Clerk/Lucia/Oslo packages and ESLint 9; they did not fail installation.
+| Feature | Classification | Evidence / limitation |
+| --- | --- | --- |
+| Public homepage | Fully implemented | Next.js route at `/`; rendered and smoke-tested in browser. |
+| Event listing | Partially implemented | Published events come from `api.events.listPublished`; loading and empty states are real. No seeded production data exists locally. |
+| Search | Not implemented | No search input, query, or Convex search index. |
+| Event detail | Fully implemented | `/events/[id]` queries Convex by ID and renders registration UI; invalid/missing IDs show an error state. |
+| Registration form | Fully implemented | Form calls `registrations.register`, handles success and mutation errors. |
+| Duplicate prevention | Fully implemented | Convex mutation normalizes email and checks the event/email pair transactionally. |
+| Deadline validation | Fully implemented | Optional `registrationDeadline` is stored and enforced server-side before registration; creation/update also require it before the event date. |
+| Capacity validation | Fully implemented | Server rejects full events, rejects capacities below 1, and increments registration count in the same mutation. |
+| Registration confirmation | Partially implemented | Success confirmation is shown in the UI; no email or persistent confirmation page is implemented. |
+| Admin login | Partially implemented | Clerk sign-in route and middleware are configured, but real Clerk credentials are required to verify the flow. |
+| Protected admin routes | Partially implemented | Middleware protects `/admin` when Clerk is configured; local browser testing without Clerk credentials cannot prove the redirect path. Convex repeats authorization server-side. |
+| Dashboard analytics | Partially implemented | Live Convex totals and upcoming events are displayed. No historical charts or exportable analytics report. |
+| Event CRUD/publishing | Partially implemented | Create, list, publish/archive mutations exist; create and archive UI exists. Edit UI and publish controls are missing. |
+| Participant management | Fully implemented | Admin-only list and attendance/cancellation status mutation are wired to Convex. |
+| Categories | Partially implemented | Event `type` supports workshop, hackathon, competition, etc.; no category management or filtering UI. |
+| Announcements | Partially implemented | Admin create/list and public published query exist; public homepage does not yet render announcements and delete UI is absent. |
+| Reports/CSV exports | Not implemented | No report route, export mutation, or CSV generation exists. |
+
+## Backend and security audit
+
+- Schema includes `events`, `registrations`, `announcements`, and `admins`, with indexes for event status, slug, event registrations, registration email, and announcement publication.
+- `registrations.register` is a Convex mutation, not localStorage. It checks published status, deadline, capacity, normalized duplicate email, inserts the registration, and updates the event count transactionally.
+- All admin Convex queries/mutations call `requireAdmin`, which verifies the authenticated identity email against the `admins` table. No hardcoded admin credentials were found.
+- Event organizer provenance is now derived from the authenticated admin email rather than client input.
+- Participant data is only returned from admin queries. Public event queries do not return registrations.
+- Clerk JWT configuration is present in `convex/auth.config.ts`; production issuer configuration is still required.
+- Error handling is user-visible for registration and event creation, but needs a broader error boundary/toast strategy for production polish.
+
+## UI/responsive audit
+
+- Browser smoke test passed for the homepage at 1440px, 768px, and 390px widths.
+- No horizontal overflow was observed at those widths.
+- Homepage navigation, hero, event region, and feature sections rendered successfully.
+- A hydration mismatch caused by locale-dependent date formatting was found and fixed with deterministic UTC formatting.
+- With the local Convex backend stopped, the browser correctly shows live-event loading state; the browser console reports expected WebSocket connection-refused errors. A production deployment is required for live data.
+- Admin route rendered in the local browser, but real Clerk redirect/auth behavior was not verifiable without credentials.
+- Admin tables have basic empty-state behavior; loading/error states across admin pages need further refinement.
 
 ## Verification results
 
-| Check | Result | Evidence |
-| --- | --- | --- |
-| TypeScript | PASS | `npm run typecheck` exits 0 |
-| ESLint | PASS | `npm run lint` exits 0 using checked-in `eslint.config.mjs` |
-| Convex local setup | PASS | `npx convex dev --once` prepared the local deployment, applied indexes, and reported `Convex functions ready` |
-| Convex standalone codegen retry | BLOCKED | Later `npx convex codegen` hit `Access is denied` while bundling `convex/server`; generated `_generated` files already exist locally |
-| Production build | PASS with non-fatal environment warning | `npm run build` compiled, type-checked, generated 9/9 static pages, and exited 0 |
-| Build warning | OPEN | Next attempted to patch optional SWC lock entries but registry access failed with `fetch failed` / `EACCES`; this did not prevent the build |
-| Route generation | PASS | `/`, `/admin`, admin event/participant/announcement routes, `/events/[id]`, and `/sign-in/[[...sign-in]]` generated |
-
-## Feature review
-
-Completed with real Convex calls:
-
-- Public homepage and published-event discovery.
-- Event detail route and registration form.
-- Duplicate registration and capacity validation in `convex/registrations.ts`.
-- Clerk-compatible protected `/admin` middleware.
-- Convex server-side admin checks through `requireAdmin`.
-- Event creation, event listing, archive operation, and status-aware publishing model.
-- Participant listing and attendance status updates.
-- Published announcements and admin announcement creation.
-- Live dashboard totals and upcoming-event analytics.
-- Responsive public and admin layouts.
-
-Remaining gaps:
-
-- Event edit UI is not yet exposed as a separate admin route; the Convex `updateEvent` mutation exists.
-- Registration deadline validation is not modeled yet; the schema has event dates but no deadline field.
-- CSV/PDF report export is not implemented; dashboard analytics are live but currently presented as totals/lists.
-- Student self-service cancellation and confirmation email delivery are not implemented.
-- A production Convex deployment and real Clerk issuer/admin seed have not been configured.
+- `npm ci`: PASS; clean install completed successfully.
+- `npm run typecheck`: PASS.
+- `npm run lint`: PASS.
+- `npx convex dev --once`: PASS against the anonymous local deployment; Convex functions prepared and indexes applied.
+- `npx convex codegen`: standalone retry was blocked once by an environment access-denied error while bundling the virtual Convex config; subsequent `convex dev --once` regenerated/validated the functions successfully.
+- `npm run build`: PASS; 9 routes compiled and static pages generated.
 
 ## External configuration required
 
-- `NEXT_PUBLIC_CONVEX_URL` and a production Convex deployment.
-- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, and the production `CLERK_JWT_ISSUER_DOMAIN`.
-- At least one Convex `admins` row matching an authenticated Clerk email.
-- Vercel project environment variables and repository authentication for deployment.
+- Production Convex deployment and `NEXT_PUBLIC_CONVEX_URL`.
+- Clerk publishable/secret keys and production `CLERK_JWT_ISSUER_DOMAIN`.
+- At least one `admins` row matching a Clerk user email.
+- Vercel project environment variables.
+- GitHub remote URL and authentication if the branch should be pushed.
 
-## Git
+## GitHub readiness
 
 - Branch: `feature/campusflow-event-management`.
-- Previous implementation commit: `ded9106`.
-- Dependency recovery and QA changes are ready to commit after this report update.
+- Latest committed baseline before this audit: `1163051`.
+- No GitHub remote is configured.
+- `.env.local` is ignored and no credentials are committed.
+- `.env.example` contains placeholders only.
