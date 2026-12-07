@@ -64,7 +64,7 @@ Audit date: 2026-12-06
 ## GitHub readiness
 
 - Branch: `feature/campusflow-event-management`.
-- Latest committed baseline before this audit: `1163051`.
+- Latest audit commit: `3cdea55` (`complete-functional-audit-and-github-readiness`).
 - No GitHub remote is configured.
 - `.env.local` is ignored and no credentials are committed.
 - `.env.example` contains placeholders only.
