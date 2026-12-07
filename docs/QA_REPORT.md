@@ -61,6 +61,6 @@ Audit date: 2026-12-07
 
 - Branch: `feature/campusflow-event-management`.
 - Previous audit baseline: `a2383b1`.
-- Current feature commit: `d396a60` (`complete-campusflow-feature-set`).
+- Current feature commits: `d396a60` (`complete-campusflow-feature-set`) and `1d46339` (`enforce-registration-policy`).
 - No GitHub remote is configured.
 - `.env.local` is ignored; `.env.example` contains placeholders only; no credentials are tracked.
