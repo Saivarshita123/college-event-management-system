@@ -1,0 +1,5 @@
+"use client";
+import Link from "next/link";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+export function AnnouncementFeed(){const rows=useQuery(api.announcements.listPublished);if(rows===undefined)return null;return <section className="mx-auto max-w-7xl px-6 pb-20"><div className="mb-6 flex items-end justify-between"><div><p className="text-sm font-semibold uppercase tracking-[.2em] text-cyan">Updates</p><h2 className="mt-2 text-3xl font-bold">From the campus</h2></div><Link href="/announcements" className="text-sm text-cyan">View all</Link></div>{rows.length===0?<p className="text-sm text-slate-500">No announcements yet.</p>:<div className="grid gap-4 md:grid-cols-3">{rows.slice(0,3).map(row=><article key={row._id} className="glass rounded-2xl p-5"><p className="text-xs text-cyan">{new Date(row.createdAt).toLocaleDateString()}</p><h3 className="mt-2 font-semibold">{row.title}</h3><p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-400">{row.body}</p></article>)}</div>}</section>}

@@ -1,8 +1,8 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { requireAdmin } from "./auth";
-
 export const listPublished = query({ args:{}, handler:async ctx=>ctx.db.query("announcements").withIndex("by_published",q=>q.eq("published",true)).order("desc").collect() });
 export const listAll = query({ args:{}, handler:async ctx=>{ await requireAdmin(ctx); return ctx.db.query("announcements").order("desc").collect(); } });
-export const create = mutation({ args:{ title:v.string(), body:v.string(), eventId:v.optional(v.id("events")), published:v.boolean() }, handler:async(ctx,args)=>{ const admin=await requireAdmin(ctx); return ctx.db.insert("announcements",{...args,authorId:admin.email,createdAt:Date.now()}); } });
-export const remove = mutation({ args:{ id:v.id("announcements") }, handler:async(ctx,args)=>{ await requireAdmin(ctx); await ctx.db.delete(args.id); return args.id; } });
+export const create = mutation({ args:{ title:v.string(),body:v.string(),eventId:v.optional(v.id("events")),published:v.boolean() }, handler:async(ctx,args)=>{ const admin=await requireAdmin(ctx); if(!args.title.trim()||!args.body.trim()) throw new Error("Title and message are required"); const id=await ctx.db.insert("announcements",{...args,title:args.title.trim(),body:args.body.trim(),authorId:admin.email,createdAt:Date.now()}); await ctx.db.insert("activityLogs",{actorId:admin.email,action:"created",entityType:"announcement",entityId:id,createdAt:Date.now()}); return id; } });
+export const update = mutation({ args:{id:v.id("announcements"),title:v.string(),body:v.string(),published:v.boolean(),eventId:v.optional(v.id("events"))}, handler:async(ctx,args)=>{const admin=await requireAdmin(ctx);const {id,...patch}=args;await ctx.db.patch(id,{...patch,updatedAt:Date.now()});await ctx.db.insert("activityLogs",{actorId:admin.email,action:"updated",entityType:"announcement",entityId:id,createdAt:Date.now()});return id;}});
+export const remove = mutation({ args:{ id:v.id("announcements") }, handler:async(ctx,args)=>{ const admin=await requireAdmin(ctx); await ctx.db.delete(args.id); await ctx.db.insert("activityLogs",{actorId:admin.email,action:"deleted",entityType:"announcement",entityId:args.id,createdAt:Date.now()}); return args.id; } });

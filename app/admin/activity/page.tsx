@@ -1,0 +1,5 @@
+"use client";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { AdminShell } from "@/components/admin-shell";
+export default function ActivityPage(){const rows=useQuery(api.admin.listActivity);return <AdminShell><header className="border-b border-white/10 px-6 py-5"><p className="text-sm text-slate-400">Audit trail</p><h1 className="text-2xl font-bold">Activity</h1></header><section className="p-6"><div className="divide-y divide-white/5 rounded-xl border border-white/10 bg-white/[.03]">{rows?.map(row=><div key={row._id} className="p-4"><div className="flex justify-between gap-4"><p className="text-sm"><span className="text-cyan">{row.action}</span> {row.entityType}</p><time className="text-xs text-slate-500">{new Date(row.createdAt).toLocaleString()}</time></div>{row.details&&<p className="mt-1 text-xs text-slate-500">{row.details}</p>}</div>)}{rows?.length===0&&<p className="p-8 text-center text-slate-500">No activity recorded yet.</p>}</div></section></AdminShell>}

@@ -20,6 +20,16 @@ CampusFlow uses Convex for data and Clerk for identity. Vercel hosts the Next.js
 5. Seed the Convex `admins` table with the exact email address of each organizer. Do not use a client-side flag or hardcoded credential.
 6. Verify Clerk callbacks, `/sign-in`, `/admin` protection, event creation, publication, registration, capacity limits, and participant access in the production deployment.
 
+## Post-deployment acceptance checklist
+
+- Create categories, then create and publish an event assigned to a category.
+- Verify public search, type/category filters, sorting, pagination, event details, deadline enforcement, and capacity enforcement.
+- Register once, save the private lookup token, verify lookup, and verify a duplicate registration is rejected.
+- Create and publish an announcement, then verify it appears on the homepage and `/announcements`.
+- Verify participant approval/rejection/cancellation/attendance changes and download the CSV report.
+- Verify event edit, unpublish, cancel, archive, and safe-delete behavior.
+- Review `/admin/activity` and `/admin/settings` after administrative changes.
+
 ## Secrets and repository safety
 
 Never commit `.env.local`, Clerk secret keys, Convex deployment credentials, or generated local deployment state. `.env.example` is intentionally placeholder-only and `.gitignore` excludes local secrets and generated artifacts.
