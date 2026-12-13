@@ -9,20 +9,16 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types tests/business-rules.test.ts",
+    "seed:dev": "node scripts/seed-dev-demo.mjs",
     "convex": "convex dev"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.12.0",
-    "@convex-dev/auth": "^0.0.80",
-    "@radix-ui/react-slot": "^1.1.2",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
     "convex": "^1.17.4",
     "lucide-react": "^0.468.0",
     "next": "^15.1.3",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "tailwind-merge": "^2.6.0"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

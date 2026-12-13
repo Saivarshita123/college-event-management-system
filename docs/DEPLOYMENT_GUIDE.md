@@ -17,7 +17,7 @@ CampusFlow uses Convex for data and Clerk for identity. Vercel hosts the Next.js
 2. Configure the Clerk JWT template named `convex` and set `CLERK_JWT_ISSUER_DOMAIN` to the real issuer domain.
 3. Add the production Convex URL, Clerk publishable key, Clerk secret key, and JWT issuer domain to Vercel environment variables.
 4. Deploy the repository from the `feature/campusflow-event-management` branch after choosing the intended GitHub remote.
-5. Seed the Convex `admins` table with the exact email address of each organizer. Do not use a client-side flag or hardcoded credential.
+5. Configure the first-admin Convex variable on the target deployment, then provision through `/admin`. Set exactly one of `CAMPUSFLOW_FIRST_SUPER_ADMIN_CLERK_USER_ID` (recommended) or `CAMPUSFLOW_FIRST_SUPER_ADMIN_EMAIL`; never use a client-side flag or hardcoded credential. See [SETUP.md](SETUP.md) for the exact command.
 6. Verify Clerk callbacks, `/sign-in`, `/admin` protection, event creation, publication, registration, capacity limits, and participant access in the production deployment.
 
 ## Post-deployment acceptance checklist

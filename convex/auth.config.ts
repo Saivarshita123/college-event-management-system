@@ -1,5 +1,11 @@
-import type { AuthConfig } from "convex/server";
+﻿import type { AuthConfig } from "convex/server";
+import { env } from "./_generated/server";
 
 export default {
-  providers: [{ domain: process.env.CLERK_JWT_ISSUER_DOMAIN!, applicationID: "convex" }],
+  providers: [
+    {
+      domain: env.CLERK_JWT_ISSUER_DOMAIN,
+      applicationID: "convex",
+    },
+  ],
 } satisfies AuthConfig;

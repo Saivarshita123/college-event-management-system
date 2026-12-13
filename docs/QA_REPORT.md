@@ -54,7 +54,7 @@ Audit date: 2026-12-07
 - `npm run typecheck`: PASS.
 - `npm run lint`: PASS.
 - `npx convex dev --once`: PASS; schema indexes, report query, and functions prepared successfully.
-- `npm run build`: PASS; 15 application routes generated.
+- `npm run build`: PASS; 16 application routes generated.
 
 ## Production readiness status
 
@@ -76,3 +76,53 @@ Status: **code-ready for credentialed staging, not production-verified**. The ap
 - Current readiness commit: `24d2452` (`end-to-end-readiness-reports-and-tests`).
 - No GitHub remote is configured.
 - `.env.local` is ignored; `.env.example` contains placeholders only; no credentials are tracked.
+
+## UI refresh verification — 2026-12-12
+
+- Refreshed the public homepage, event discovery cards, event details, announcements and registration presentation, plus the shared admin navigation and category, event, participant and announcement management screens.
+- Added an optional `events.imageUrl` schema field and HTTPS validation. The field is optional, so existing event documents remain valid; no existing data was deleted or reset. Event images are externally hosted URLs, not uploads.
+- The dashboard's event-type bars continue to use live Convex totals. Report rows and CSV exports remain query-backed; participant CSV exports now follow the selected status and text search.
+- Read-only inspection found no category documents on either inspected deployment. Homepage queries for categories, published events and announcements returned empty results on the configured dev deployment, and rendered truthful empty states.
+- `npm test`: PASS — 4/4 tests, including optional HTTPS image URL validation.
+- `npm run typecheck`: PASS.
+- `npm run lint`: PASS with no warnings.
+- `npx convex dev --once`: PASS against the configured `enchanted-giraffe-753` dev deployment; functions and the optional schema change were accepted.
+- `npm run build`: PASS; all 16 routes generated.
+- Browser smoke checks: homepage and announcements rendered; event search displayed the filtered-empty state and Clear filters restored the unfiltered empty state. Registration lookup rendered its secure email/token form.
+- Responsive checks at 360, 390, 768, 1024, 1280 and 1440 CSS pixels found no document-level horizontal overflow on the homepage and announcements page.
+- `/admin` and `/admin/reports` redirected to Clerk sign-in as expected. Protected mutations, actual registration submission/lookup and authenticated admin workflows were not exercised because no authenticated admin session or seeded event data was available.
+- The local preview used `http://localhost:3001` because port 3000 was occupied. Clerk development scripts emitted a CDN chunk-load error in the preview; this prevented end-to-end sign-in verification but did not affect the static public pages or build.
+
+## Seeded Data and Interaction Audit — 2026-12-12
+
+- `npm run seed:dev` created 8 categories, 24 published future events (3 per category) and one development-preview announcement on `enchanted-giraffe-753`. A second run created 0 categories/events and skipped the existing announcement.
+- Seeded event dates are generated relative to seed time, include start/end times and deadlines three days before each event, use 24 distinct image URLs, and carry a fictional-development-data notice. The seed uses an internal Convex mutation and the local runner refuses any deployment except `dev:enchanted-giraffe-753`.
+- Read-only Convex query verification returned 24 published events and category counts of 3 for each of the 8 categories. No existing records were deleted or reset.
+- Five public registration submissions using `DEV-CHECK` IDs and `.example.invalid` email addresses succeeded in the dev deployment. The tested event's remaining capacity moved from 160 to 155. A repeated registration was rejected by the Convex mutation; an invalid lookup token returned not-found; the valid private token returned the registration. These are persistent development-only test registrations.
+- A browser test exposed and fixed a post-mutation form reset error caused by reading `event.currentTarget` after `await`. Known duplicate/full/deadline errors now use student-facing messages and old tokens are cleared when a new attempt starts.
+- Browser interaction checks passed for category selection/counts, event type and upcoming/past filters, search, clear filters, title and availability sorting, pagination, event details, registration, duplicate rejection and private-token lookup.
+- The first page of `/events` shows six real seeded cards; category counts and all event types are Convex-derived. Featured events and related events use published Convex queries.
+- Responsive checks at 360, 390, 768, 1024, 1280 and 1440 CSS pixels found no document-level overflow and no clipped headings on the homepage, `/events`, announcements and event details. The category chip row itself is horizontally scrollable on narrow screens.
+- Computed text contrast checks against rendered backgrounds found no text below 4.5:1 on the homepage (178 checked elements), `/events` (119), event details (44), announcements (19) and registration lookup (18). Image-overlay contrast was visually reviewed; authenticated admin states were not programmatically sampled.
+- Updated the admin dashboard presentation to use live query data for event statuses, recent registrations, recent activity and event-type distribution; this protected dashboard was not browser-sampled without an authorized Clerk session.
+- External image requests can be blocked by the browser network; the affected card switches to the designed category fallback. Four of five images visible during the browser check loaded successfully.
+- `/admin` and `/admin/reports` still redirect to Clerk sign-in. No valid admin session was available, so dashboard data rendering, category/event/announcement mutations, participant actions, reports and CSV downloads were not browser-verified. Capacity-full and closed-deadline rejection were not induced against the live database; those destructive/load boundaries remain unverified end-to-end.
+
+## Admin Auth and Dev Runtime Follow-up — 2026-12-13
+
+- Replaced the plain Convex client provider with `ConvexProviderWithClerk`, so Clerk JWTs are forwarded to Convex. Added an admin route gate that waits for Convex to confirm authentication before protected page queries mount, plus a retryable admin error view with guidance for missing Clerk email claims.
+- `npm run typecheck`, `npm run lint` and `npm run build` pass after the provider/gate change; the build generated all 16 routes.
+- A fresh browser visit to `/admin` redirects to Clerk sign-in as expected. No authenticated admin session was available to confirm `api.admin.dashboard` after sign-in; the dashboard query's authenticated success remains unverified.
+- The reported `__webpack_modules__[moduleId] is not a function` was traced to two Next dev servers for this workspace sharing `.next` during a build. Their logs showed Webpack cache `incorrect header check` and missing route artifacts. After stopping both project servers and clearing only generated `.next`, one clean dev server compiled the dynamic event route and returned HTTP 200 without the module/cache error.
+
+### Interaction Inventory
+
+| Area | Verified | Boundary |
+| --- | --- | --- |
+| Public header, event discovery, categories, search, type/date filters, sorting, clear and pagination | Browser-tested with seeded Convex data | Pass |
+| Event detail, availability, related events and registration CTA | Browser-tested | Pass |
+| Registration submission, duplicate handling, invalid/valid secure lookup | Submitted and verified in dev Convex | Pass |
+| Announcements page and empty/data states | Browser-tested against seeded announcement | Pass |
+| Admin sign-in protection | Redirect to Clerk verified | Admin session unavailable |
+| Admin create/edit/publish/deactivate/attendance/report/export actions | Not run | Requires authorized Clerk admin |
+| Capacity-full and expired-deadline registration rejection | Not induced live | Server guards remain; end-to-end boundary not verified |

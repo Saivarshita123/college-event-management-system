@@ -1,7 +1,7 @@
 import "./globals.css";
 import { ConvexClientProvider } from "@/components/convex-client-provider";
 
-export const metadata = { title: "CampusFlow | College events, reimagined", description: "Discover and manage college events, workshops and hackathons." };
+export const metadata = { title: "CampusFlow | Discover. Participate. Innovate.", description: "Discover campus events, register for workshops and hackathons, and stay connected with your college calendar." };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en"><body><ConvexClientProvider>{children}</ConvexClientProvider></body></html>;
