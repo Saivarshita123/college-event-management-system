@@ -9,3 +9,27 @@ dist
 out
 *.log
 *.tsbuildinfo
+
+# Local exports and backups - never commit
+events-dev.json
+categories-dev.json
+announcements-dev.json
+registrations-dev.json
+campusflow-dev-backup*.zip
+campusflow-data-export.zip
+campusflow-final-data.zip
+campusflow-production-import.zip
+production-import/
+
+
+# Local exports and backups - never commit
+events-dev.json
+categories-dev.json
+announcements-dev.json
+registrations-dev.json
+campusflow-dev-backup*.zip
+campusflow-data-export.zip
+campusflow-final-data.zip
+campusflow-production-import.zip
+production-import/
+
